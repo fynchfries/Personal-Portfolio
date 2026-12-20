@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Theo Ermino's personal portfolio.">
+  <title>Theo Ermino — Portfolio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body class="v4-stage">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <button type="button" class="v4-expand" aria-controls="sidebar" aria-expanded="true" hidden aria-label="Expand sidebar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M8 4v12"/></svg></button>
+  <aside class="v4-sidebar" id="sidebar" aria-label="Portfolio sidebar">
+    <div class="v4-inner">
+      <div class="v4-header"><span class="v4-name">Theo Ermino</span><button type="button" class="v4-collapse" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M8 4v12"/></svg></button></div>
+      <button type="button" class="v4-contact" data-pending="Contact" data-message="My contact details have not been added yet." aria-haspopup="dialog" aria-controls="pending-dialog" title="Contact details pending"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg>Contact</button>
+      <nav class="v4-nav" aria-label="Portfolio sections"><div class="v4-nav-label">Explore</div>
+        <a class="v4-link current v4-arrow-target" href="#projects" aria-label="Projects" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Projects</span></a>
+        <a class="v4-link v4-arrow-target" href="#achievements" aria-label="Achievements"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 9.8 5.5 14 6l-3 3 .8 4.5L8 11.5l-3.8 2 .8-4.5-3-3 4.2-.5Z"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Achievements</span></a>
+        <a class="v4-link v4-arrow-target" href="#education" aria-label="Education"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 5.5 6.5-3 6.5 3-6.5 3zM4 7v3.5c2.5 2 5.5 2 8 0V7M14.5 5.5v5"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Education</span></a>
+        <a class="v4-link v4-arrow-target" href="#stack" aria-label="Stack"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 6 3-6 3-6-3 6-3ZM2 8.5l6 3 6-3M2 11.5l6 3 6-3"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Stack</span></a>
+        <a class="v4-link v4-arrow-target" href="#github" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6.5 9.5 3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">GitHub</span></a>
+        <a class="v4-link v4-arrow-target" href="#blog" aria-label="Blog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Blog</span></a>
+        <div class="v4-portfolio-group"><div class="v4-nav-label">Portfolio</div><a class="v4-link v4-about-link" href="#about" aria-label="More about me"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="5" r="2.5"/><path d="M2.5 14c.6-2.7 2.5-4 5.5-4s4.9 1.3 5.5 4"/></svg>More about me</a></div>
+      </nav>
+      <div class="v4-poke-row"><div class="v4-counter"><span class="v4-counter-label">Pokes this month</span><span class="v4-counter-value" aria-live="polite" aria-atomic="true">0</span></div><button type="button" class="v4-poke" aria-describedby="poke-note" title="Sample count; resets on reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8h8.5a1.5 1.5 0 0 1 0 3H13m.5 0h2a1.5 1.5 0 0 1 0 3H13m1.5 0a1.5 1.5 0 1 1 0 3H9a6 6 0 0 1-6-6v-2v.208a6 6 0 0 1 2.7-5.012L6 7q.718-.468 5.728-3.286a1.5 1.5 0 0 1 2.022.536c.44.734.325 1.674-.28 2.28L12 8"/></svg>Poke</button></div>
+      <div class="v4-footer"><span class="v4-timezone">GMT+8</span>
+        <button type="button" class="v4-icon" aria-label="LinkedIn" title="LinkedIn" data-pending="LinkedIn" data-message="My LinkedIn profile URL has not been added yet." aria-haspopup="dialog" aria-controls="pending-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></button>
+        <button type="button" class="v4-icon" aria-label="Gmail" title="Gmail" data-pending="Gmail" data-message="My email address has not been added yet." aria-haspopup="dialog" aria-controls="pending-dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg></button>
+        <button type="button" class="v4-icon" aria-label="Switch to dark theme" aria-pressed="false" data-theme-toggle title="Toggle light or dark theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="M8 2.3a5.7 5.7 0 0 1 0 11.4z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </aside>
+  <p class="sr-only" id="poke-note">This is an illustrative count starting at zero. It resets when the page reloads, not a stored monthly total.</p>
+  <main class="v4-main" id="main-content" tabindex="-1">
+    <p class="v4-overline">THEO ERMINO / PORTFOLIO</p>
+    <section class="content-section" id="projects" aria-labelledby="projects-title">
+      <h1 class="v4-title" id="projects-title">Projects</h1>
+      <p class="v4-subtitle">Project details will be added here next.</p>
+    </section>
+    <section class="content-section" id="achievements" aria-labelledby="achievements-title" hidden>
+      <h1 class="v4-title" id="achievements-title">Achievements</h1>
+      <p class="v4-subtitle">Achievements will be added here once the content is ready.</p>
+    </section>
+    <section class="content-section" id="education" aria-labelledby="education-title" hidden>
+      <h1 class="v4-title" id="education-title">Education</h1>
+      <p class="v4-subtitle">Education details will be added here once the content is ready.</p>
+    </section>
+    <section class="content-section" id="stack" aria-labelledby="stack-title" hidden>
+      <h1 class="v4-title" id="stack-title">Stack</h1>
+      <p class="v4-subtitle">The tools and technologies I use will be added here.</p>
+    </section>
+    <section class="content-section" id="github" aria-labelledby="github-title" hidden>
+      <h1 class="v4-title" id="github-title">GitHub</h1>
+      <p class="v4-subtitle">My GitHub profile link has not been added yet.</p>
+    </section>
+    <section class="content-section" id="blog" aria-labelledby="blog-title" hidden>
+      <h1 class="v4-title" id="blog-title">Blog</h1>
+      <p class="v4-subtitle">Writing and blog links will be added here.</p>
+    </section>
+    <section class="content-section" id="about" aria-labelledby="about-title" hidden>
+      <h1 class="v4-title" id="about-title">More about me</h1>
+      <p class="v4-subtitle">A short introduction will be added here.</p>
+    </section>
+    <noscript><p class="v4-subtitle">Enable JavaScript to switch sections, change themes, and use the sidebar controls.</p></noscript>
+  </main>
+  <dialog class="pending-dialog" id="pending-dialog" aria-labelledby="pending-title" aria-describedby="pending-message">
+    <h2 id="pending-title">Contact</h2>
+    <p id="pending-message">My contact details have not been added yet.</p>
+    <form method="dialog"><button class="dialog-close" type="submit" autofocus>Close</button></form>
+  </dialog>
+</body>
+</html>

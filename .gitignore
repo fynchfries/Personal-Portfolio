@@ -1,0 +1,6 @@
+# Local design sessions may contain preview tokens and screenshots.
+.superpowers/
+.DS_Store
+.env
+.env.*
+!.env.example
