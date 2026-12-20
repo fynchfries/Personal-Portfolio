@@ -56,6 +56,7 @@
   const bubble = document.getElementById('ask-bubble');
   const loader = document.getElementById('ask-loader');
   const search = document.getElementById('ask-search');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let sequence = null;
 
   function resetAsk() {
@@ -67,8 +68,9 @@
     bubble.hidden = search.hidden = loader.hidden = true;
     search.removeAttribute('href');
     title.textContent = 'what do you want to ask?';
-    title.classList.remove('is-small');
-    heading.classList.remove('is-loading');
+    title.classList.remove('is-small', 'is-changing');
+    heading.classList.remove('is-loading', 'is-leaving');
+    bubble.classList.remove('is-leaving');
   }
 
   function wait(milliseconds, signal) {
@@ -114,19 +116,35 @@
     bubble.textContent = question;
     bubble.hidden = false;
     ask.querySelector('[data-extra-close]').focus();
-    title.classList.add('is-small');
     const ip = lookupIP(signal);
-    const step = async (message, milliseconds, loading = false) => {
+    const step = async (message, loading = false) => {
       if (signal.aborted || !ask.open) return false;
+      const animate = !reducedMotion.matches;
+      if (animate) {
+        title.classList.add('is-changing');
+        if (!await wait(250, signal) || !ask.open) return false;
+      }
+      title.classList.add('is-small');
       title.textContent = message;
       loader.hidden = !loading;
       heading.classList.toggle('is-loading', loading);
-      return wait(milliseconds, signal);
+      title.classList.remove('is-changing');
+      if (animate && !await wait(300, signal)) return false;
+      return wait(3000, signal);
     };
-    if (!await step('thinking...', 1900, true)) return;
-    if (!await step('analyzing...', 1500, true)) return;
+    if (!await step('thinking...', true)) return;
+    if (!await step('analyzing...', true)) return;
+    if (!reducedMotion.matches) {
+      bubble.classList.add('is-leaving');
+      heading.classList.add('is-leaving');
+      if (!await wait(600, signal) || !ask.open) return;
+    }
+    bubble.hidden = loader.hidden = true;
+    bubble.classList.remove('is-leaving');
+    heading.classList.remove('is-loading', 'is-leaving');
+    title.textContent = '';
+    if (!await step('before i answer')) return;
     const info = await ip;
-    if (!await step('before i answer', 1400)) return;
     const facts = info ? [`your public ip address is ${info.ip}`] : ['public ip lookup is unavailable right now.'];
     if (info?.location) facts.push(`your approximate location is ${info.location}`);
     if (info?.network) facts.push(`your connection is provided by ${info.network}`);
@@ -138,9 +156,9 @@
     if (navigator.hardwareConcurrency) facts.push(`your browser reports ${navigator.hardwareConcurrency} logical processor cores`);
     facts.push('no private files or gps were accessed. ip-based locations are approximate, not your exact address.');
     facts.push('a small reminder to be mindful of what you share and who you trust online.');
-    for (const fact of facts) if (!await step(fact, 2400)) return;
-    if (!await step('as for your question...', 1600)) return;
-    if (!await step('i’ll leave that one to your search engine :)', 2000)) return;
+    for (const fact of facts) if (!await step(fact)) return;
+    if (!await step('as for your question...')) return;
+    if (!await step('i’ll leave that one to your search engine :)')) return;
     if (signal.aborted || !ask.open) return;
     const url = new URL('https://www.google.com/search');
     url.searchParams.set('q', question);

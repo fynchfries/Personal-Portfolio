@@ -116,6 +116,22 @@ try {
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point }); await sleep(350);
   };
   const style = (selector, property) => evaluate(`getComputedStyle(document.querySelector(${JSON.stringify(selector)}))[${JSON.stringify(property)}]`);
+  const assertAskCentered = async () => {
+    await sleep(350);
+    const layout = await evaluate(`(()=>{
+      const r=document.querySelector('#ask-dialog .ask-content').getBoundingClientRect();
+      const h=document.querySelector('.ask-heading').getBoundingClientRect();
+      const caret=document.querySelector('.ask-caret').getBoundingClientRect();
+      return {x:r.x+r.width/2-innerWidth/2,y:r.y+r.height/2-innerHeight/2,
+        heading:h.x+h.width/2-innerWidth/2,caret:caret.x+caret.width/2-innerWidth/2,
+        fits:r.left>=0&&r.right<=innerWidth,paragraph:!!document.getElementById('ask-privacy'),
+        buttons:[...document.querySelectorAll('#ask-dialog button')].filter(b=>b.checkVisibility()).length};
+    })()`);
+    assert(Math.abs(layout.x)<1&&Math.abs(layout.y)<1, `Ask must be centered in the viewport: ${JSON.stringify(layout)}`);
+    assert(Math.abs(layout.heading)<1&&Math.abs(layout.caret)<2, 'The heading and empty input caret must also be centered');
+    assert(layout.fits); assert.equal(layout.paragraph,false,'The long footer paragraph must be removed');
+    assert.equal(layout.buttons,2,'Keep only the existing close and submit controls; do not add an info icon');
+  };
   const screenshot = async name => {
     if (!process.env.SCREENSHOT_DIR) return;
     const directory = resolve(process.env.SCREENSHOT_DIR); await mkdir(directory, { recursive: true });
@@ -308,6 +324,7 @@ try {
       assert((await style('#ask-title','fontFamily')).includes('Geist Pixel'));
       assert.equal(await evaluate("getComputedStyle(document.getElementById('ask-dialog'),'::backdrop').backdropFilter"),'blur(12px)');
       assert.equal(ipRequests.length,0,'Opening or typing must not run IP lookup');
+      await assertAskCentered();
       await screenshot(`ask-${theme}`);
       await key('Escape',27);
       assert.equal(await evaluate("document.getElementById('ask-dialog').open"),false);
@@ -459,6 +476,33 @@ try {
     await key('Escape', 27);
   });
 
+  await check('Ask animates title changes and blurs the question before centered details', async () => {
+    await click('[data-extra-target="ask-dialog"]');
+    await send('Input.insertText', {text:'first animated question'}); await key('Enter',13);
+    assert.equal(await evaluate("document.getElementById('ask-title').classList.contains('is-changing')"),true,'The old heading must fade before replacement');
+    assert(Number(await style('#ask-title','opacity'))<1);
+    assert.notEqual(await style('#ask-title','transform'),'none');
+    assert.equal(await style('#ask-bubble','animationDuration'),'0.35s');
+    await evaluate("document.getElementById('ask-dialog').close();document.querySelector('[data-extra-target=ask-dialog]').click()");
+    await sleep(700);
+    assert.equal(await evaluate("document.getElementById('ask-title').textContent"),'what do you want to ask?','An interrupted fade must not overwrite a reopened Ask');
+    assert.equal(await evaluate("document.getElementById('ask-title').classList.contains('is-changing')"),false);
+    assert.equal(await evaluate("document.getElementById('ask-loader').hidden"),true);
+    assert.equal(await evaluate("document.activeElement.id"),'ask-input');
+    await send('Input.insertText', {text:'a slower animated reveal'}); await key('Enter',13);
+    await waitUntil("document.getElementById('ask-title').textContent==='thinking...'&&getComputedStyle(document.getElementById('ask-title')).opacity==='1'&&getComputedStyle(document.getElementById('ask-title')).transform==='none'");
+    await waitUntil("document.getElementById('ask-bubble').classList.contains('is-leaving')",10000);
+    await sleep(100);
+    assert(Number(await style('#ask-bubble','opacity'))<1);
+    assert.notEqual(await style('#ask-bubble','filter'),'none');
+    await waitUntil("document.getElementById('ask-title').textContent==='before i answer'&&getComputedStyle(document.getElementById('ask-title')).opacity==='1'");
+    assert.equal(await evaluate("document.getElementById('ask-bubble').hidden"),true);
+    const center=await evaluate("(()=>{const r=document.querySelector('#ask-dialog .ask-content').getBoundingClientRect();return{x:r.x+r.width/2-innerWidth/2,y:r.y+r.height/2-innerHeight/2}})()");
+    assert(Math.abs(center.x)<1&&Math.abs(center.y)<1);
+    await screenshot('ask-centered-reveal');
+    await key('Escape',27);
+  });
+
   await check('Poke increments once per click and resets after reload', async () => {
     await click('.v4-poke'); await click('.v4-poke');
     assert.equal(await evaluate("document.querySelector('.v4-counter-value').textContent"), '2');
@@ -521,7 +565,10 @@ try {
         await click('[data-extra-target="ask-dialog"]');
         assert.equal(await evaluate("document.getElementById('ask-dialog').open"),true);
         assert.equal(await evaluate("(()=>{const d=document.getElementById('ask-dialog');return d.scrollWidth<=d.clientWidth&&document.documentElement.scrollWidth<=innerWidth})()"),true);
+        await assertAskCentered();
         await screenshot(`ask-${theme}-${width}x${height}`);
+        await send('Input.insertText',{text:'a'.repeat(280)});
+        assert.equal(await evaluate("(()=>{const d=document.getElementById('ask-dialog'),c=d.querySelector('.ask-content').getBoundingClientRect(),f=d.querySelector('.ask-field').getBoundingClientRect();return d.scrollWidth<=d.clientWidth&&f.left>=0&&f.right<=innerWidth&&c.top>=d.querySelector('[data-extra-close]').getBoundingClientRect().bottom})()"),true,'Long input must wrap without horizontal overflow or overlapping the close control');
         await key('Escape',27);
         await click('[data-extra-target="typing-dialog"]');
         assert.equal(await evaluate("document.getElementById('typing-dialog').open"),true);
@@ -716,6 +763,46 @@ try {
     }
     assert.fail(`State did not become true: ${expression}`);
   };
+  await check('Ask gives every message a three-second reading pause with reduced motion', async () => {
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await click('[data-extra-target="ask-dialog"]');
+    await evaluate(`(()=>{
+      window.__askMessages=[];
+      const title=document.getElementById('ask-title');
+      window.__askObserver=new MutationObserver(()=>{const text=title.textContent;if(text&&text!==window.__askMessages.at(-1)?.text)window.__askMessages.push({text,time:performance.now()});});
+      window.__askObserver.observe(title,{childList:true,characterData:true,subtree:true});
+    })()`);
+    await send('Input.insertText',{text:'three seconds per detail'}); await key('Enter',13);
+    await advanceTime(2800);
+    assert.equal(await evaluate("document.getElementById('ask-title').textContent"),'thinking...','Do not skip the three-second reading pause');
+    await advanceUntil("window.__askMessages.length>=5");
+    const messages=await evaluate('window.__askMessages.slice(0,5)');
+    assert.deepEqual(messages.map(item=>item.text),['thinking...','analyzing...','before i answer','your public ip address is 203.0.113.42','your approximate location is Example City, Example Region, Example Country']);
+    for(let i=1;i<messages.length;i++)assert(Math.abs(messages[i].time-messages[i-1].time-3000)<=10,`Message ${i} did not hold for three seconds`);
+    assert.equal(await evaluate("document.getElementById('ask-bubble').hidden"),true);
+    assert.equal(await style('#ask-title','opacity'),'1');
+    assert.equal(await style('#ask-title','transform'),'none');
+    assert.equal(await style('#ask-title','transitionDuration'),'0s');
+    await evaluate('window.__askObserver.disconnect()');
+    await click('#ask-dialog [data-extra-close]'); await advanceTime(1);
+  });
+
+  await check('closing during Ask blur cannot corrupt or navigate a reopened session', async () => {
+    await send('Emulation.setEmulatedMedia',{features:[]});
+    await click('[data-extra-target="ask-dialog"]');
+    await evaluate("window.__interruptedSearches=[];window.open=(url)=>{window.__interruptedSearches.push(String(url));return null}");
+    await send('Input.insertText',{text:'cancel during the blur'}); await key('Enter',13);
+    await advanceUntil("document.getElementById('ask-bubble').classList.contains('is-leaving')");
+    await evaluate("document.getElementById('ask-dialog').close();document.querySelector('[data-extra-target=ask-dialog]').click()");
+    await advanceTime(90000);
+    assert.equal(await evaluate("document.getElementById('ask-title').textContent"),'what do you want to ask?');
+    assert.equal(await evaluate("document.querySelectorAll('#ask-dialog .is-changing,#ask-dialog .is-leaving,#ask-dialog .is-loading').length"),0);
+    assert.equal(await evaluate("document.getElementById('ask-bubble').hidden&&document.getElementById('ask-loader').hidden"),true);
+    assert.deepEqual(await evaluate('window.__interruptedSearches'),[]);
+    await click('#ask-dialog [data-extra-close]'); await advanceTime(1);
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  });
+
   await check('Ask reveals fixture IP only after submit and offers an encoded search fallback', async () => {
     await click('[data-extra-target="ask-dialog"]');
     await evaluate("window.__openedSearches=[];window.open=(url)=>{window.__openedSearches.push(String(url));return null}");
@@ -767,7 +854,7 @@ try {
     await click('[data-extra-target="ask-dialog"]');
     await send('Input.insertText',{text:'cancel this question'}); await key('Enter',13);
     await click('#ask-dialog [data-extra-close]'); await advanceTime(1);
-    await advanceTime(45000);
+    await advanceTime(90000);
     assert(ipRequests.length<=before+1,'Aborting a lookup must not start an unnecessary fallback request');
     assert.equal(await evaluate("window.__openedSearches.length"),1);
     for(const requestId of heldRequests.splice(0)) await send('Fetch.failRequest',{requestId,errorReason:'Aborted'}).catch(()=>{});

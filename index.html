@@ -109,17 +109,16 @@
       <p class="sr-only" id="typing-status" role="status" aria-live="polite" aria-atomic="true">Ready. Start typing to begin.</p>
     </div>
   </dialog>
-  <dialog class="extras-dialog ask-dialog" id="ask-dialog" aria-labelledby="ask-title" aria-describedby="ask-privacy">
+  <dialog class="extras-dialog ask-dialog" id="ask-dialog" aria-labelledby="ask-title">
     <button class="extra-close" type="button" data-extra-close aria-label="Close Ask anything">esc <span aria-hidden="true">×</span></button>
     <div class="extras-content ask-content">
       <p class="ask-bubble" id="ask-bubble" hidden></p>
       <div class="ask-heading"><span class="ask-loader" id="ask-loader" aria-hidden="true" hidden></span><h2 class="ask-title" id="ask-title" aria-live="polite" aria-atomic="true">what do you want to ask?</h2></div>
       <form id="ask-form">
-        <label class="ask-field"><span class="sr-only">Type your question and press Enter</span><input class="sr-only" id="ask-input" type="text" maxlength="280" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="ask-privacy" autofocus><span id="ask-text" aria-hidden="true"></span><span class="ask-caret" aria-hidden="true"></span></label>
+        <label class="ask-field"><span class="sr-only">Type your question and press Enter</span><input class="sr-only" id="ask-input" type="text" maxlength="280" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus><span id="ask-text" aria-hidden="true"></span><span class="ask-caret" aria-hidden="true"></span></label>
         <button class="ask-submit" type="submit" aria-label="Submit question">↵</button>
       </form>
       <a class="ask-search" id="ask-search" target="_blank" rel="noopener noreferrer" hidden>search on google <span aria-hidden="true">↗</span></a>
-      <p class="ask-privacy" id="ask-privacy">Privacy demo · submit for an IP/location lookup via ipapi.co (ipify IP-only fallback), then Google. This site saves nothing; no AI is used.</p>
     </div>
   </dialog>
   <dialog class="extras-dialog cat-dialog" id="cat-game" aria-labelledby="cat-game-title" aria-describedby="game-instructions">
@@ -127,7 +126,6 @@
     <button class="cat-theme" id="run-theme" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="M8 2.3a5.7 5.7 0 0 1 0 11.4z" fill="currentColor"/></svg></button>
     <section class="runner-content" aria-label="Cat Run game">
       <h2 class="sr-only" id="cat-game-title">Cat Run</h2>
-      <p class="runner-caption">Cat run / a tiny break</p>
       <div class="runner-stage" id="runner-stage" data-state="ready">
         <canvas id="runner-canvas" width="600" height="150" tabindex="0" aria-label="Cat Run game" aria-describedby="game-instructions">Jump over cacti and crouch under birds. Space or Up jumps; Down crouches. Escape closes the game.</canvas>
         <div class="runner-scoreboard"><span class="runner-best"><span class="sr-only">High score </span>HI <span id="run-best">00000</span></span><span><span class="sr-only">Score </span><span id="run-score">00000</span></span></div>
@@ -140,7 +138,6 @@
       </div>
       <p class="runner-controls" id="game-instructions"><span><kbd>space</kbd> / <kbd>↑</kbd> jump</span><span><kbd>↓</kbd> crouch / drop</span><span><kbd>r</kbd> restart</span><span><kbd>esc</kbd> return</span></p>
       <div class="runner-mobile"><button id="mobile-jump" type="button">Jump ↑</button><button id="mobile-duck" type="button">Hold to crouch ↓</button></div>
-      <p class="runner-note">Chrome-Dino-style runner · original pixel cat · best score resets on reload</p>
       <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" id="runner-status">Ready.</p>
     </section>
   </dialog>
