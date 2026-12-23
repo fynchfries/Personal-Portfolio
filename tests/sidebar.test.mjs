@@ -197,27 +197,55 @@ try {
     assert.equal(result.initialArrows, 0); assert.equal(result.initialView, 'projects');
   });
 
-  await check('lower sidebar keeps Ask and Typing together, followed by Cat Run then Pokes',async()=>{
+  await check('lower sidebar keeps Ask and Typing together, an empty slot, then Pokes',async()=>{
     const layout=await evaluate(`(()=>{
       const nav=document.querySelector('.v4-nav'),labels=[...nav.querySelectorAll('.v4-nav-label')];
-      const tools=[...nav.querySelectorAll('.v4-tools > button')];
+      const tools=[...nav.querySelectorAll('.v4-tools > button')].filter(button=>getComputedStyle(button).visibility!=='hidden');
       return {labels:labels.map(label=>label.textContent.trim()),
         first:labels[0].nextElementSibling.getAttribute('href'),
         second:labels[1].nextElementSibling.getAttribute('href'),
         tools:tools.map(button=>button.dataset.extraTarget),
         order:tools.every((button,i)=>!i||tools[i-1].getBoundingClientRect().bottom<=button.getBoundingClientRect().top),
-        pokeGap:document.querySelector('.v4-poke-row').getBoundingClientRect().top-tools.at(-1).getBoundingClientRect().bottom};
+        pokeGap:document.querySelector('.v4-poke-row').getBoundingClientRect().top-document.getElementById('cat-launcher').getBoundingClientRect().bottom};
     })()`);
     assert.deepEqual(layout.labels,['Portfolio','Explore']);
     assert.equal(layout.first,'#projects'); assert.equal(layout.second,'#about');
-    assert.deepEqual(layout.tools,['ask-dialog','typing-dialog','cat-game']); assert(layout.order);
+    assert.deepEqual(layout.tools,['ask-dialog','typing-dialog']); assert(layout.order);
     assert(layout.pokeGap>=0&&layout.pokeGap<=32,`The tools group must stay near Pokes, gap was ${layout.pokeGap}px`);
   });
 
+  const selectionSkin=()=>evaluate(`(()=>{
+    const e=document.querySelector('.v4-arrow-target.current'),c=getComputedStyle(e);
+    return{radius:c.borderRadius,borderWidth:c.borderTopWidth,borderStyle:c.borderTopStyle,
+      shadow:c.boxShadow,ink:c.color,icon:getComputedStyle(e.querySelector('svg')).color};
+  })()`);
+  const themedShadow=shadow=>shadow.replace(/^rgba\(255, 255, 255, [\d.]+\)/,'THEME_HIGHLIGHT');
+  assert.equal(themedShadow('rgba(255, 255, 255, 0.8) 0px'),themedShadow('rgba(255, 255, 255, 0.1) 0px'));
+  let lightSelectionSkin;
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await click('[data-theme-toggle]');
     await away();
-    await check(`${theme}: typography and button palette`, async () => {
+    await check(`${theme}: plain About row, empty Cat space and keyboard order`,async()=>{
+      await evaluate('document.activeElement.blur()');
+      const layout=await evaluate(`(()=>{
+        const row=selector=>{const e=document.querySelector(selector),c=getComputedStyle(e);return[c.backgroundColor,c.backgroundImage,c.color,c.fontFamily,c.fontSize,c.fontWeight,c.borderTopWidth,c.borderTopStyle,c.borderRadius,c.boxShadow,getComputedStyle(e.querySelector('svg')).color];};
+        const cat=document.getElementById('cat-launcher'),r=cat.getBoundingClientRect();
+        return{about:row('.v4-about-link'),ask:row('[data-extra-target="ask-dialog"]'),typing:row('[data-extra-target="typing-dialog"]'),catVisibility:getComputedStyle(cat).visibility,slotHeight:r.height};
+      })()`);
+      assert.deepEqual(layout.about,layout.ask,'More about me uses the same unboxed row style as Ask');
+      assert.deepEqual(layout.about,layout.typing,'More about me uses the same unboxed row style as Typing');
+      assert.equal(layout.catVisibility,'hidden','Remove the visible cat launcher without removing its space');
+      assert(layout.slotHeight>=80,'Keep the existing empty cat slot');
+      await evaluate("document.querySelector('[data-extra-target=typing-dialog]').focus({preventScroll:true})");
+      await key('Tab',9);
+      assert.equal(await evaluate("document.activeElement.matches('.v4-poke')"),true,'Tab skips the empty cat slot');
+      await evaluate('document.activeElement.blur()');await away();
+    });
+    await check(`${theme}: typography, page background and button palette`, async () => {
+      const page = await evaluate("(()=>{const c=getComputedStyle(document.body);return{color:c.backgroundColor,image:c.backgroundImage}})()");
+      assert(page.image.includes("opacity='.24'"),'The main page uses the sidebar grain strength');
+      if (theme === 'dark') assert(!page.image.includes('gradient'),'Keep dark mode free of a page gradient');
+      else { assert.equal(page.color,'rgb(252, 252, 251)'); assert(page.image.includes('radial-gradient'),'Preserve the light page styling beneath the grain'); }
       const result = await evaluate(`(() => {
         const q=s=>document.querySelector(s),font=s=>{const c=getComputedStyle(q(s));return[c.fontFamily,c.fontSize,c.fontWeight]};
         const n=q('.v4-name').getBoundingClientRect(),c=q('.v4-collapse').getBoundingClientRect();
@@ -229,51 +257,64 @@ try {
           sidebarImage:getComputedStyle(q('.v4-sidebar')).backgroundImage,
           contactFill:getComputedStyle(q('.v4-contact')).backgroundColor,
           contactImage:getComputedStyle(q('.v4-contact')).backgroundImage,
-          aboutFill:getComputedStyle(q('.v4-about-link')).backgroundColor,
-          aboutImage:getComputedStyle(q('.v4-about-link')).backgroundImage,
           contactInk:getComputedStyle(q('.v4-contact')).color,
-          aboutInk:getComputedStyle(q('.v4-about-link')).color,
           contactIcon:getComputedStyle(q('.v4-contact svg')).color,
-          aboutIcon:getComputedStyle(q('.v4-about-link svg')).color,
           contactBorder:getComputedStyle(q('.v4-contact')).borderTopColor,
-          aboutBorder:getComputedStyle(q('.v4-about-link')).borderTopColor,
           utilityBorder:getComputedStyle(q('.v4-collapse')).borderTopColor,
           mutedInk:getComputedStyle(q('.v4-link[href="#achievements"]')).color,
           selectedInk:getComputedStyle(q('.v4-arrow-target.current')).color,
           contactSheen:getComputedStyle(q('.v4-contact'),'::before').backgroundImage,
-          aboutSheen:getComputedStyle(q('.v4-about-link'),'::before').backgroundImage,
           grain:getComputedStyle(q('.v4-inner')).backgroundImage,
           pressed:q('[data-theme-toggle]').getAttribute('aria-pressed')};
       })()`);
-      assert(result.name[0].includes('Geist Pixel')); assert.equal(result.name[1], '16px');
+      assert(result.name[0].includes('Geist Pixel')); assert.equal(result.name[1], '21px');
       assert.equal(result.name[2], '700'); assert.equal(result.stroke, '0px');
       assert(result.nav[0].includes('Geist Mono')); assert.equal(result.nav[1], '13px');
       assert.deepEqual(result.contact, result.nav); assert.deepEqual(result.poke, result.nav); assert(result.fits);
       assert(result.grain.includes("opacity='.24'")); assert.equal(result.pressed, String(theme === 'dark'));
+      const grainSource=await evaluate("getComputedStyle(document.body).getPropertyValue('--grain').trim()");
+      assert(page.image.startsWith(grainSource)&&result.grain.startsWith(grainSource),'Page and sidebar reuse the exact same grain layer');
       if (theme === 'light') {
         assert.equal(result.selected, 'rgb(223, 223, 219)');
         assert.equal(result.selectedImage, 'none');
         assert(result.contactImage.includes('rgb(255, 255, 255)'));
-        assert.equal(result.aboutImage, result.contactImage);
+        lightSelectionSkin=await selectionSkin();
       }
       if (theme === 'dark') {
         assert.equal(result.contactFill, 'rgb(54, 54, 57)', 'Contact takes the previous selected Explore fill');
-        assert.equal(result.aboutFill, result.contactFill);
         assert.equal(result.contactInk, result.mutedInk, 'Contact should not retain the dominant bright label');
-        assert.equal(result.aboutInk, result.mutedInk);
         assert.notEqual(result.selectedInk, result.contactInk, 'Selected Explore has stronger text contrast');
-        assert.equal(result.contactIcon, result.contactInk); assert.equal(result.aboutIcon, result.aboutInk);
-        assert.equal(result.contactBorder, result.utilityBorder); assert.equal(result.aboutBorder, result.utilityBorder);
-        assert.equal(result.contactSheen, 'none'); assert.equal(result.aboutSheen, 'none');
-        assert.equal(result.contactImage, 'none'); assert.equal(result.aboutImage, 'none');
-        assert(result.selectedImage.startsWith('linear-gradient(165deg'), 'Selected Explore takes the previous CTA gradient');
-        assert(result.sidebarImage.startsWith(`${result.selectedImage}, `), 'Sidebar rim shares the selected Explore fill');
+        assert.equal(result.contactIcon, result.contactInk);
+        assert.equal(result.contactBorder, result.utilityBorder);
+        assert.equal(result.contactSheen, 'none');
+        assert.equal(result.contactImage, 'none');
+        assert.equal(await style('.v4-poke','backgroundColor'),result.contactFill,'Poke shares the approved Contact surface');
+        assert.equal(await style('.v4-poke','color'),result.contactInk);
+        assert.equal(await style('.v4-poke svg','color'),result.contactIcon);
+        assert.equal(await style('.v4-poke','borderTopColor'),result.contactBorder);
+        assert.equal(result.selectedImage,'none','Selected Portfolio links keep a flat frame-toned fill');
+        assert(result.sidebarImage.includes('linear-gradient(140deg'), 'Preserve the thin glass edge');
         const image = (await send('Page.captureScreenshot', { format: 'png' })).data;
-        const pixels = await evaluate(`(async()=>{const image=new Image();image.src='data:image/png;base64,${image}';await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const c=canvas.getContext('2d');c.drawImage(image,0,0);const s=document.querySelector('.v4-sidebar').getBoundingClientRect(),n=document.querySelector('.v4-arrow-target.current').getBoundingClientRect();const at=(x,y)=>[...c.getImageData(Math.round(x),Math.round(y),1,1).data].slice(0,3);const sample=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return at(r.right-20,r.y+r.height/2)};return{rim:at(s.x+3,n.y+n.height/2),selected:at(n.right-20,n.y+n.height/2),contact:sample('.v4-contact'),about:sample('.v4-about-link')}})()`);
-        assert.deepEqual(pixels.contact, [54, 54, 57]); assert.deepEqual(pixels.about, [54, 54, 57]);
-        assert(pixels.selected[0] >= 46 && pixels.selected[0] <= 50, 'Selected gradient is subtly darker than the CTAs');
-        assert(pixels.rim[0] >= 46 && pixels.rim[0] <= 50, 'Rim uses the selected charcoal tone');
-        assert(pixels.rim.every((channel, i) => Math.abs(channel - pixels.selected[i]) <= 3), 'Shared gradient stays visually matched across different element shapes');
+        const pixels = await evaluate(`(async()=>{
+          const image=new Image();image.src='data:image/png;base64,${image}';await image.decode();
+          const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+          const c=canvas.getContext('2d');c.drawImage(image,0,0);
+          const s=document.querySelector('.v4-sidebar').getBoundingClientRect(),n=document.querySelector('.v4-arrow-target.current').getBoundingClientRect();
+          const at=(x,y)=>[...c.getImageData(Math.round(x),Math.round(y),1,1).data].slice(0,3);
+          const sample=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return at(r.right-20,r.y+r.height/2)};
+          const patch=(x,y)=>{const p=c.getImageData(Math.round(x),Math.round(y),96,64).data,sum=[0,0,0];let min=255,max=0;
+            for(let i=0;i<p.length;i+=4){for(let j=0;j<3;j++)sum[j]+=p[i+j];min=Math.min(min,p[i]);max=Math.max(max,p[i]);}
+            return{mean:sum.map(value=>value/(96*64)),spread:max-min};};
+          const slot=document.getElementById('cat-launcher').getBoundingClientRect();
+          const panel=patch(slot.x+(slot.width-96)/2,slot.y+(slot.height-64)/2),main=patch(innerWidth-112,innerHeight-80);
+          return{rim:at(s.x+3,n.y+n.height/2),selected:at(n.right-20,n.y+n.height/2),contact:sample('.v4-contact'),main:main.mean,panel:panel.mean,mainSpread:main.spread,panelSpread:panel.spread};
+        })()`);
+        assert(pixels.main.every((channel,i)=>Math.abs(channel-pixels.panel[i])<=4),`Main page must match the sidebar's visible charcoal: ${JSON.stringify({main:pixels.main,panel:pixels.panel})}`);
+        assert.deepEqual(pixels.contact, [54, 54, 57]);
+        assert(pixels.mainSpread>10&&pixels.panelSpread>10,'Both page and sidebar visibly render the grain');
+        assert.deepEqual(pixels.selected,[69,69,74],'Selected links use the approved lighter frame color');
+        assert(pixels.panel.every((channel,i)=>Math.abs(channel-[48,48,50][i])<=3),`Preserve the matching charcoal panel: ${JSON.stringify(pixels.panel)}`);
+        assert.deepEqual(pixels.rim,[69,69,74],'Frame and selected fill share the approved gray');
       }
       await screenshot(`sidebar-${theme}`);
     });
@@ -286,23 +327,43 @@ try {
       assert.equal(await style('.v4-arrow-target.current', 'backgroundImage'), selectedImage);
       await hover('.v4-link[href="#achievements"]'); assert.equal(await style('.v4-link[href="#achievements"] .v4-arrow', 'width'), '0px');
       for (const destination of ['achievements', 'education', 'stack', 'github', 'blog', 'projects']) {
-        await click(`.v4-link[href="#${destination}"]`);
+        const target=`.v4-link[href="#${destination}"]`;
+        await hover(target);
+        const hovered={color:await style(target,'backgroundColor'),image:await style(target,'backgroundImage')};
+        await click(target);
         assert.equal(await evaluate("document.querySelectorAll('.v4-nav .current').length"), 1);
         assert.equal(await evaluate("document.querySelector('.content-section:not([hidden])').id"), destination);
         assert.equal(await style('.v4-link.current .v4-arrow', 'width'), '16px');
         assert.equal(await style('.v4-link.current', 'backgroundImage'), selectedImage);
         assert.equal(await evaluate("document.querySelector('.v4-link.current').getAttribute('aria-current')"), 'page');
+        if (theme === 'dark') {
+          assert.equal(await style(target,'backgroundColor'),selected,`${destination}: selection uses the frame color`);
+          assert.notEqual(selected,hovered.color,'Selected and hover fills must remain distinct');
+          assert.equal(await style(target,'backgroundImage'),hovered.image);
+          await away();
+          assert.equal(await style(target,'backgroundColor'),selected,'Selection stays highlighted after the pointer leaves');
+          const skin=await selectionSkin();
+          for(const property of ['radius','borderWidth','borderStyle'])assert.equal(skin[property],lightSelectionSkin[property]);
+          assert.equal(themedShadow(skin.shadow),themedShadow(lightSelectionSkin.shadow),`${destination}: reuse the light selected-button treatment`);
+          assert(skin.shadow.startsWith('rgba(255, 255, 255, 0.1)'),'Keep the highlight strength adapted to dark mode');
+          assert.equal(skin.icon,skin.ink,'Selected icons brighten with their labels');
+          assert.equal(await style(target,'borderTopColor'),selected,'Selected border matches its frame-toned fill');
+        }
       }
       await click('.v4-about-link');
       assert.equal(await evaluate("document.querySelector('.content-section:not([hidden])').id"), 'about');
       assert.equal(await evaluate("document.querySelectorAll('.is-arrow-active').length"), 0);
       assert.equal(await evaluate("document.querySelector('.v4-about-link .v4-arrow')"), null);
-      if (theme === 'dark') assert.equal(await style('.v4-about-link', 'backgroundColor'), 'rgb(54, 54, 57)');
+      assert.equal(await style('.v4-about-link','borderTopWidth'),'0px','About remains an unboxed row when selected');
+      assert.equal(await style('.v4-about-link','boxShadow'),'none');
+      await hover('.v4-about-link');
+      assert.equal(await style('.v4-about-link','backgroundImage'),'none');
+      assert.equal(await style('.v4-about-link','boxShadow'),'none');
       await click('.v4-link[href="#projects"]');
     });
 
     await check(`${theme}: CTA and utility hover depth without icon glow`, async () => {
-      for (const selector of ['.v4-contact', '.v4-about-link', '.v4-poke']) {
+      for (const selector of ['.v4-contact', '.v4-poke']) {
         await away(); assert.equal(await style(selector, 'boxShadow'), 'none');
         await hover(selector); assert.notEqual(await style(selector, 'boxShadow'), 'none');
       }
@@ -312,6 +373,42 @@ try {
         await hover(selector); assert.notEqual(await style(`${selector} svg`, 'color'), idle);
         assert.equal(await style(`${selector} svg`, 'filter'), 'none');
         assert((await style(selector, 'boxShadow')).includes('0px 2px 6px'));
+      }
+      await away();
+    });
+
+    await check(`${theme}: hover tint stays softer than the sidebar outline`, async () => {
+      const snapshot = selector => evaluate(`(()=>{
+        const css=getComputedStyle(document.querySelector(${JSON.stringify(selector)}));
+        const body=getComputedStyle(document.body),rim=getComputedStyle(document.querySelector('.v4-inner'));
+        const shell=getComputedStyle(document.querySelector('.v4-sidebar'));
+        const c=document.createElement('canvas');c.width=c.height=1;const ctx=c.getContext('2d');
+        const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle='#ff00ff';ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data];};
+        return {fill:rgba(css.backgroundColor),image:css.backgroundImage,
+          soft:rgba(body.getPropertyValue('--soft')),border:rgba(body.getPropertyValue('--border')),rim:rgba(rim.borderTopColor),
+          frame:[shell.backgroundImage,shell.borderTopColor,shell.boxShadow,rim.borderTopColor,rim.backgroundColor]};
+      })()`);
+      const tone = rgba => (rgba[0]+rgba[1]+rgba[2])/3;
+      const selectors=['.v4-link[href="#achievements"]','[data-extra-target="ask-dialog"]','.v4-contact','.v4-about-link','.v4-poke','.v4-icon','.v4-collapse','.v4-expand'];
+      for (const [i,selector] of selectors.entries()) {
+        if (selector === '.v4-expand') await click('.v4-collapse');
+        await away(); const idle=await snapshot(selector);
+        await hover(selector); const active=await snapshot(selector);
+        assert.deepEqual(active.frame,idle.frame,'Hover must not change the sidebar rim, border or shadow');
+        if (theme === 'light') {
+          assert.equal(active.fill[3],255,'The light hover tint must remain visible against the grain');
+          assert(tone(active.fill)<=tone(active.soft)-6,`${selector}: make the light hover a little clearer than the old near-white fill`);
+          assert(tone(active.fill)>=tone(active.border)+8,`${selector}: hover must stay lighter than the border/selected fill`);
+          assert(tone(active.fill)>=tone(active.rim)+10,`${selector}: keep the sidebar outline stronger than hover`);
+          if (i===2||i===4) assert(active.image.includes('linear-gradient'),'Preserve the CTA gradient treatment');
+        } else if (i<2||selector==='.v4-about-link') {
+          assert.deepEqual(active.fill,active.soft,'Plain dark rows share the same hover fill');
+        } else {
+          assert.deepEqual(active.fill,idle.fill,'Restore the previous dark button fills');
+          assert.equal(active.image,idle.image);
+        }
+        if (i===0||i===2||i===5) await screenshot(`hover-${theme}-${i===0?'navigation':i===2?'contact':'footer'}`);
+        if (selector === '.v4-expand') await click('.v4-expand');
       }
       await away();
     });
@@ -362,7 +459,7 @@ try {
       await key('Escape',27);
     });
 
-    await check(`${theme}: Cat Run expands fullscreen, hides the sidebar and returns focus`, async () => {
+    await check(`${theme}: retained Cat Run stays functional with its launcher hidden`, async () => {
       assert.equal(await evaluate("document.getElementById('cat-launcher').disabled"), false);
       await click('#cat-launcher');
       await sleep(250);
@@ -385,7 +482,7 @@ try {
       await key('Escape', 27);
       assert.equal(await evaluate("document.getElementById('cat-game').open"), true, 'Animated return keeps the native modal until shrinking finishes');
       await waitUntil("!document.getElementById('cat-game').open");
-      assert.equal(await evaluate("document.activeElement.id"), 'cat-launcher');
+      assert.equal(await evaluate("document.activeElement.dataset.extraTarget"),'typing-dialog','Closing restores the previous visible control, not the hidden launcher');
       assert.equal(await evaluate("document.documentElement.style.overflow"), '');
       assert.equal(await style('.v4-sidebar', 'opacity'), '1');
     });
@@ -466,7 +563,7 @@ try {
     await evaluate("document.getElementById('run-close').focus()");
     for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent', {type,key:' ',code:'Space',windowsVirtualKeyCode:32});
     await waitUntil("!document.getElementById('cat-game').open");
-    assert.equal(await evaluate("document.activeElement.id"), 'cat-launcher');
+    assert.equal(await evaluate("document.activeElement.dataset.extraTarget"),'typing-dialog','Rapid reopen preserves a visible focus target');
     assert.equal(await evaluate("document.documentElement.style.overflow"), '');
     await click('#cat-launcher');
     await key('j', 74, 1); await sleep(450);
@@ -635,11 +732,17 @@ try {
     assert.equal(await style('.v4-inner', 'backgroundImage'), 'none');
     await click('[data-theme-toggle]');
     assert.equal(await style('.v4-inner', 'backgroundImage'), 'none');
+    assert.equal(await style('body','backgroundColor'),await style('.v4-inner','backgroundColor'),'Reduced-transparency page and sidebar should share the same solid charcoal');
+    assert.equal(await style('body','backgroundImage'),'none');
     assert.equal(await style('.v4-contact', 'backgroundColor'), 'rgb(54, 54, 57)');
-    assert.equal(await style('.v4-about-link', 'backgroundColor'), 'rgb(54, 54, 57)');
+    assert.equal(await style('.v4-about-link','borderTopWidth'),'0px');
+    assert.equal(await style('.v4-about-link','backgroundImage'),'none');
     assert.equal(await style('.v4-arrow-target.current', 'backgroundImage'), 'none');
     const reducedFill = await style('.v4-arrow-target.current', 'backgroundColor');
-    assert((await style('.v4-sidebar', 'backgroundImage')).startsWith(`linear-gradient(${reducedFill}, ${reducedFill})`), 'Reduced-transparency rim matches the flattened selection fill');
+    assert.equal(reducedFill,'rgb(69, 69, 74)','Reduced transparency preserves the selected frame color');
+    await hover('.v4-link[href="#achievements"]');
+    assert.notEqual(reducedFill,await style('.v4-link[href="#achievements"]','backgroundColor'),'Selected and hover remain distinct with reduced transparency');
+    assert.match(await style('.v4-sidebar','backgroundImage'),/^linear-gradient\((.+), \1\), linear-gradient\(140deg,/,'Reduced-transparency frame retains its flat fill and glass edge');
     await click('#cat-launcher');
     assert.equal(await evaluate("document.getElementById('cat-game').open"), true);
     assert.equal(await evaluate("document.getElementById('runner-stage').getAnimations().length"), 0);
