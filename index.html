@@ -8,6 +8,9 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
+  <script src="extras.js" defer></script>
+  <script src="typing-test.js" defer></script>
+  <script type="module" src="cat-game.js"></script>
 </head>
 <body class="v4-stage">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -16,14 +19,19 @@
     <div class="v4-inner">
       <div class="v4-header"><span class="v4-name">Theo Ermino</span><button type="button" class="v4-collapse" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M8 4v12"/></svg></button></div>
       <button type="button" class="v4-contact" data-pending="Contact" data-message="My contact details have not been added yet." aria-haspopup="dialog" aria-controls="pending-dialog" title="Contact details pending"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg>Contact</button>
-      <nav class="v4-nav" aria-label="Portfolio sections"><div class="v4-nav-label">Explore</div>
+      <nav class="v4-nav" aria-label="Portfolio sections"><div class="v4-nav-label">Portfolio</div>
         <a class="v4-link current v4-arrow-target" href="#projects" aria-label="Projects" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Projects</span></a>
         <a class="v4-link v4-arrow-target" href="#achievements" aria-label="Achievements"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 9.8 5.5 14 6l-3 3 .8 4.5L8 11.5l-3.8 2 .8-4.5-3-3 4.2-.5Z"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Achievements</span></a>
         <a class="v4-link v4-arrow-target" href="#education" aria-label="Education"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 5.5 6.5-3 6.5 3-6.5 3zM4 7v3.5c2.5 2 5.5 2 8 0V7M14.5 5.5v5"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Education</span></a>
         <a class="v4-link v4-arrow-target" href="#stack" aria-label="Stack"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 6 3-6 3-6-3 6-3ZM2 8.5l6 3 6-3M2 11.5l6 3 6-3"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Stack</span></a>
         <a class="v4-link v4-arrow-target" href="#github" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6.5 9.5 3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">GitHub</span></a>
         <a class="v4-link v4-arrow-target" href="#blog" aria-label="Blog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg><span class="v4-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v4-link-text">Blog</span></a>
-        <div class="v4-portfolio-group"><div class="v4-nav-label">Portfolio</div><a class="v4-link v4-about-link" href="#about" aria-label="More about me"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="5" r="2.5"/><path d="M2.5 14c.6-2.7 2.5-4 5.5-4s4.9 1.3 5.5 4"/></svg>More about me</a></div>
+        <div class="v4-portfolio-group"><div class="v4-nav-label">Explore</div><a class="v4-link v4-extra v4-about-link" href="#about" aria-label="More about me"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="5" r="2.5"/><path d="M2.5 14c.6-2.7 2.5-4 5.5-4s4.9 1.3 5.5 4"/></svg>More about me</a></div>
+        <div class="v4-tools" role="group" aria-label="Interactive tools">
+          <button class="v4-link v4-extra" type="button" data-extra-target="ask-dialog" data-extra-key="k" aria-haspopup="dialog" aria-controls="ask-dialog" aria-keyshortcuts="Meta+K Alt+K"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 7.5A5.5 5.5 0 0 1 8 13H2l1.3-2.8A5.5 5.5 0 1 1 13.5 7.5Z"/><path d="M5.5 6.5h5M5.5 9h3"/></svg><span class="v4-link-text">Ask anything</span><kbd class="extra-shortcut" aria-hidden="true"><span data-extra-mod>⌘</span> K</kbd></button>
+          <button class="v4-link v4-extra" type="button" data-extra-target="typing-dialog" data-extra-key="j" aria-haspopup="dialog" aria-controls="typing-dialog" aria-keyshortcuts="Meta+J Alt+J"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><path d="M4 6.5h.01M6.5 6.5h.01M9 6.5h.01M11.5 6.5h.01M4 9.5h.01M6.5 9.5h5"/></svg><span class="v4-link-text">Typing test</span><kbd class="extra-shortcut" aria-hidden="true"><span data-extra-mod>⌘</span> J</kbd></button>
+          <button class="cat-launcher" id="cat-launcher" type="button" data-extra-target="cat-game" aria-haspopup="dialog" aria-controls="cat-game" aria-label="Play Cat Run" disabled><svg viewBox="0 0 96 48" class="cat-launch-art" aria-hidden="true" shape-rendering="crispEdges"><path fill="var(--border)" d="M3 42h90v1H3zM10 45h6v1h-6zM42 46h3v1h-3zM74 45h8v1h-8z"/><g transform="translate(23 7) scale(2)" fill="currentColor"><rect x="0" y="7" width="2" height="5"/><rect x="1" y="10" width="3" height="3"/><rect x="3" y="11" width="4" height="3"/><rect x="5" y="8" width="13" height="7"/><rect x="13" y="5" width="5" height="7"/><rect x="14" y="0" width="2" height="5"/><rect x="20" y="0" width="2" height="5"/><rect x="15" y="1" width="2" height="3"/><rect x="19" y="1" width="2" height="3"/><rect x="14" y="3" width="8" height="6"/><rect x="13" y="4" width="10" height="3"/><rect x="16" y="8" width="5" height="2"/><rect x="5" y="14" width="2" height="3"/><rect x="4" y="16" width="4" height="1"/><rect x="14" y="14" width="2" height="3"/><rect x="14" y="16" width="4" height="1"/><rect x="20" y="4" width="1" height="1" fill="var(--bg)"/></g></svg><span>click to play <span aria-hidden="true">↗</span></span></button>
+        </div>
       </nav>
       <div class="v4-poke-row"><div class="v4-counter"><span class="v4-counter-label">Pokes this month</span><span class="v4-counter-value" aria-live="polite" aria-atomic="true">0</span></div><button type="button" class="v4-poke" aria-describedby="poke-note" title="Sample count; resets on reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8h8.5a1.5 1.5 0 0 1 0 3H13m.5 0h2a1.5 1.5 0 0 1 0 3H13m1.5 0a1.5 1.5 0 1 1 0 3H9a6 6 0 0 1-6-6v-2v.208a6 6 0 0 1 2.7-5.012L6 7q.718-.468 5.728-3.286a1.5 1.5 0 0 1 2.022.536c.44.734.325 1.674-.28 2.28L12 8"/></svg>Poke</button></div>
       <div class="v4-footer"><span class="v4-timezone">GMT+8</span>
@@ -66,6 +74,73 @@
     </section>
     <noscript><p class="v4-subtitle">Enable JavaScript to switch sections, change themes, and use the sidebar controls.</p></noscript>
   </main>
+  <dialog class="extras-dialog typing-dialog" id="typing-dialog" aria-labelledby="typing-title" aria-describedby="typing-instructions">
+    <button class="extra-close" type="button" data-extra-close aria-label="Close Typing test">esc <span aria-hidden="true">×</span></button>
+    <div class="extras-content typing-content">
+      <h2 class="sr-only" id="typing-title">Typing test</h2>
+      <p class="sr-only" id="typing-instructions">Type the 26 displayed words. Space advances; Backspace corrects. Tab restarts, with confirmation during a run. Shift+Tab reaches controls. Escape cancels confirmation or closes. Tap the words to open your keyboard.</p>
+      <p class="sr-only" id="typing-source"></p>
+      <div class="typing-play" id="typing-play">
+        <dl class="tt-stats">
+          <div><dt>wpm</dt><dd><span id="typing-wpm">0</span></dd></div>
+          <div><dt>acc</dt><dd><span id="typing-accuracy">100</span><i>%</i></dd></div>
+          <div><dt>time</dt><dd><span id="typing-time">0</span><i>s</i></dd></div>
+        </dl>
+        <div class="typing-words-wrap">
+          <div class="tt-words" id="typing-words" aria-hidden="true"></div>
+          <textarea class="sr-only typing-capture" id="typing-input" aria-label="Type the displayed words" aria-describedby="typing-instructions typing-source" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus></textarea>
+        </div>
+        <div class="tt-keyboard" id="typing-keyboard" aria-hidden="true"></div>
+      </div>
+      <section class="tt-results" id="typing-results" aria-labelledby="typing-results-title" hidden>
+        <h3 class="sr-only" id="typing-results-title">Typing results</h3>
+        <div class="tt-result-main"><span id="typing-result-wpm">0</span><span>words per minute</span></div>
+        <dl class="tt-result-grid">
+          <div><dt>accuracy</dt><dd><span id="typing-result-accuracy">100</span><i>%</i></dd></div>
+          <div><dt>raw</dt><dd id="typing-result-raw">0</dd></div>
+          <div><dt>time</dt><dd><span id="typing-result-time">0</span><i>s</i></dd></div>
+        </dl>
+        <p class="tt-verdict" id="typing-verdict"></p>
+        <button class="tt-again" id="typing-again" type="button">↻ try again</button>
+      </section>
+      <div class="tt-confirmation" id="typing-confirmation" role="group" aria-label="Restart confirmation" hidden><span>restart test?</span><button type="button" id="typing-confirm"><kbd>↵</kbd> confirm</button><button type="button" id="typing-cancel"><kbd>esc</kbd> cancel</button></div>
+      <div class="tt-hints"><button type="button" id="typing-restart"><kbd>tab</kbd> restart</button><button type="button" data-extra-close><kbd>esc</kbd> close</button><button type="button" id="typing-sound" aria-label="Key sounds" aria-pressed="true">sound on</button></div>
+      <p class="tt-mobile-note">tap the words to type</p>
+      <p class="sr-only" id="typing-status" role="status" aria-live="polite" aria-atomic="true">Ready. Start typing to begin.</p>
+    </div>
+  </dialog>
+  <dialog class="extras-dialog ask-dialog" id="ask-dialog" aria-labelledby="ask-title">
+    <button class="extra-close" type="button" data-extra-close aria-label="Close Ask anything">esc <span aria-hidden="true">×</span></button>
+    <div class="extras-content ask-content">
+      <p class="ask-bubble" id="ask-bubble" hidden></p>
+      <div class="ask-heading"><span class="ask-loader" id="ask-loader" aria-hidden="true" hidden></span><h2 class="ask-title" id="ask-title" aria-live="polite" aria-atomic="true">what do you want to ask?</h2></div>
+      <form id="ask-form">
+        <label class="ask-field"><span class="sr-only">Type your question and press Enter</span><input class="sr-only" id="ask-input" type="text" maxlength="280" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus><span id="ask-text" aria-hidden="true"></span><span class="ask-caret" aria-hidden="true"></span></label>
+        <button class="ask-submit" type="submit" aria-label="Submit question">↵</button>
+      </form>
+      <a class="ask-search" id="ask-search" target="_blank" rel="noopener noreferrer" hidden>search on google <span aria-hidden="true">↗</span></a>
+    </div>
+  </dialog>
+  <dialog class="extras-dialog cat-dialog" id="cat-game" aria-labelledby="cat-game-title" aria-describedby="game-instructions">
+    <button class="extra-close" id="run-close" type="button" data-extra-close aria-label="Close Cat Run">esc <span aria-hidden="true">×</span></button>
+    <button class="cat-theme" id="run-theme" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="M8 2.3a5.7 5.7 0 0 1 0 11.4z" fill="currentColor"/></svg></button>
+    <section class="runner-content" aria-label="Cat Run game">
+      <h2 class="sr-only" id="cat-game-title">Cat Run</h2>
+      <div class="runner-stage" id="runner-stage" data-state="ready">
+        <canvas id="runner-canvas" width="600" height="150" tabindex="0" aria-label="Cat Run game" aria-describedby="game-instructions">Jump over cacti and crouch under birds. Space or Up jumps; Down crouches. Escape closes the game.</canvas>
+        <div class="runner-scoreboard"><span class="runner-best"><span class="sr-only">High score </span>HI <span id="run-best">00000</span></span><span><span class="sr-only">Score </span><span id="run-score">00000</span></span></div>
+        <div class="runner-prompt" id="runner-prompt">
+          <span id="game-over-label" hidden>GAME OVER</span><span id="paused-label" hidden>PAUSED</span>
+          <button id="run-start" type="button" autofocus><kbd>space</kbd> or tap to start</button>
+          <button id="run-restart" type="button" aria-label="Restart Cat Run" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h15v15H5v-5h3v2h9V7H8v3h4l-6 5-6-5h5z"/></svg></button>
+          <button id="run-resume" type="button" hidden>press space to resume</button>
+        </div>
+      </div>
+      <p class="runner-controls" id="game-instructions"><span><kbd>space</kbd> / <kbd>↑</kbd> jump</span><span><kbd>↓</kbd> crouch / drop</span><span><kbd>r</kbd> restart</span><span><kbd>esc</kbd> return</span></p>
+      <div class="runner-mobile"><button id="mobile-jump" type="button">Jump ↑</button><button id="mobile-duck" type="button">Hold to crouch ↓</button></div>
+      <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" id="runner-status">Ready.</p>
+    </section>
+  </dialog>
   <dialog class="pending-dialog" id="pending-dialog" aria-labelledby="pending-title" aria-describedby="pending-message">
     <h2 id="pending-title">Contact</h2>
     <p id="pending-message">My contact details have not been added yet.</p>
